@@ -259,7 +259,7 @@ def detail(a):
     if a.get("product") or dose_levels:
         panels+='<section class="panel dose"><h2>'+icon('pill')+'剂量与给药资料'+(link(src,'用量说明 ↗') if src else '')+'</h2>'
         if dose_levels:
-            panels+=f'<details open><summary>{icon(section_icon("剂量分级"))}剂量分级</summary><div class="prose">{dose_levels}</div></details>'
+            panels+=f'<details open><summary>{icon(section_icon("剂量分级"))}剂量分级 <small>（按 60 kg 成人）</small></summary><div class="prose">{dose_levels}</div></details>'
         else:
             facts=[('制剂名称',a["product"]),('给药途径',a.get('route','—')),('制剂规格',a.get('strength','—')),('研究条件',a.get('condition','—'))]
             panels+=f'<details open><summary>{icon("pill")}{e(a.get("route","制剂"))} <small>（参考制剂）</small></summary><div class="facts">'+''.join(f'<div>{t}<b>{e(v)}</b></div>' for t,v in facts)+'</div><div class="tip">'+icon('info')+'规格表示制剂含量，不代表个人用量。</div></details>'
