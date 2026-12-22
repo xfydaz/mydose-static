@@ -219,7 +219,7 @@ def shell(path,title,content,mode):
     if mode=="home":drawer+=side_link("index.html","首页","home",True)
     if art:
         side=''.join(side_link(u,t,i,t=='物质库') for u,t,i in [nav[1],("categories.html","分类浏览","grid"),nav[3],TOOL_LINKS[0],TOOL_LINKS[1],("tools.html","工具与计算","dose")])
-        side+='<h4>知识导航</h4>'+''.join(side_link('#s'+str(i),label,section_icon(label)) for i,(label,_) in enumerate(next(x['sections'] for x in items if x['url']==path)) if label in ('药理学','药代动力学','不良反应与风险','参考资料'))
+        side+='<h4>知识导航</h4>'+''.join(side_link('#s'+str(i),label,section_icon(label)) for i,(label,_) in enumerate(next(x['sections'] for x in items if x['url']==path)) if label in ('药理学','主观感受','药代动力学','不良反应与风险','参考资料'))
         side+=side_link('tools.html#dose','剂量换算','law')+'<div class="dna"></div>'
     else:
         side=side_link("index.html","首页","home") if not cat and mode!="home" else ""
@@ -241,7 +241,7 @@ def shell(path,title,content,mode):
 def crumb(*labels):
     return '<div class="crumb"><a href="index.html" aria-label="首页">'+icon("home")+'</a> › '+link("library.html","物质库")+' › '+' › '.join(labels)+'</div>'
 def section_icon(s):
-    return {'物质简介':'file','物质特性':'flask','药理学':'neuro','药代动力学':'bars','相互作用':'interaction','不良反应与风险':'risk','法律地位':'law','制剂说明':'pill','参考资料':'file','浓度数据':'curve'}.get(s,'file')
+    return {'物质简介':'file','物质特性':'flask','药理学':'neuro','主观感受':'heart','药代动力学':'bars','相互作用':'interaction','不良反应与风险':'risk','法律地位':'law','制剂说明':'pill','剂量分级':'dose','参考资料':'file','浓度数据':'curve'}.get(s,'file')
 def metadata(a):
     return '<span class="metadata">'+'<i></i>'.join(x for x in ['<span>'+formula(a)+'</span>' if a.get('formula') else '',e(a["mass"])+" g/mol" if a.get("mass") else "",'CAS '+e(a['cas']) if a.get('cas') else ""] if x)+'</span>'
 def chips(a):
@@ -255,13 +255,18 @@ def detail(a):
     <div class="options"><button id="star" aria-label="收藏">{icon("star")}<span>收藏</span></button><button id="share" aria-label="分享">{icon('share')}<span>分享</span></button><button id="expand" aria-label="展开全部章节">•••</button></div>
     <div class="abstract">{e(a['summary'])}</div></section>"""
     panels=''
-    if a.get("product"):
-        facts=[('制剂名称',a["product"]),('给药途径',a.get('route','—')),('制剂规格',a.get('strength','—')),('研究条件',a.get('condition','—'))]
+    dose_levels=next((html for title,html in a["sections"] if title=="剂量分级"), None)
+    if a.get("product") or dose_levels:
         panels+='<section class="panel dose"><h2>'+icon('pill')+'剂量与给药资料'+(link(src,'用量说明 ↗') if src else '')+'</h2>'
-        panels+=f'<details open><summary>{icon("pill")}{e(a.get("route","制剂"))} <small>（参考制剂）</small></summary><div class="facts">'+''.join(f'<div>{t}<b>{e(v)}</b></div>' for t,v in facts)+'</div><div class="tip">'+icon('info')+'规格表示制剂含量，不代表个人用量。</div></details>'
+        if dose_levels:
+            panels+=f'<details open><summary>{icon(section_icon("剂量分级"))}剂量分级</summary><div class="prose">{dose_levels}</div></details>'
+        else:
+            facts=[('制剂名称',a["product"]),('给药途径',a.get('route','—')),('制剂规格',a.get('strength','—')),('研究条件',a.get('condition','—'))]
+            panels+=f'<details open><summary>{icon("pill")}{e(a.get("route","制剂"))} <small>（参考制剂）</small></summary><div class="facts">'+''.join(f'<div>{t}<b>{e(v)}</b></div>' for t,v in facts)+'</div><div class="tip">'+icon('info')+'规格表示制剂含量，不代表个人用量。</div></details>'
         for label in ('物质特性','相互作用','不良反应与风险'):
             for title,html in a["sections"]:
-                if label==title: panels+=f'<details><summary>{icon(section_icon(title))}{title}</summary><div class="prose">{html}</div></details>'
+                if label==title:
+                    panels+=f'<details><summary>{icon(section_icon(title))}{title}</summary><div class="prose">{html}</div></details>'
         panels+='</section>'
     if 'points' in a or 'half' in a or 'peak' in a:
         panels+=f"""<section class="panel chart"><h2>{icon('curve')}药物曲线<small>{'（'+e(a['route'])+'）' if a.get('route') else ''}</small>
@@ -269,7 +274,8 @@ def detail(a):
         <div id="timebox" hidden><label>时间起点 <input type="datetime-local" id="origin"></label><button id="now">跟随现在</button></div>
         <div class="plot"><div id="graph"></div><div id="metrics"></div></div><div class="note" id="notes"></div></section>"""
     if panels: head+='<div class="pair">'+panels+'</div>'
-    body=''.join(f'<details class="chapter" id="s{i}"><summary>{icon(section_icon(title))}{e(title)}</summary><div class="prose">{html}</div></details>' for i,(title,html) in enumerate(a['sections']))
+    subjective_note='<div class="tip">'+icon('info')+'主观感受来自个人报告或公开资料，个体差异很大，不构成疗效、安全性或用药建议。</div>' if any(title=='主观感受' for title,_ in a['sections']) else ''
+    body=''.join(f'<details class="chapter" id="s{i}"><summary>{icon(section_icon(title))}{e(title)}</summary><div class="prose">{(subjective_note if title=="主观感受" else "")}{html}</div></details>' for i,(title,html) in enumerate(a['sections']) if not (dose_levels and title=='剂量分级'))
     if a["category"]!="化工原料":
         head+='<a class="diary-banner article-log" href="journal.html?add='+a["url"]+'">'+icon("clock")+"记录"+e(a['title'])+'<span>＋ 新增记录</span></a>'
     return head+body+related(a)+'<div class="notice">'+icon('info')+'<b>提示</b>药代参数来自特定制剂或研究，仅供学习。曲线不能预测个人药效、补药时间或安全剂量。</div>'
@@ -311,5 +317,6 @@ def about_page():
 <p>各条目的分子信息、制剂参数和人体研究记录分别标明来源。规格不等于服用剂量，研究个体的浓度变化也不能套用于他人。</p>
 <h2 id="model">如何看曲线</h2>
 <p>实测图原样连接采样点，采样点之间没有测量值。口服条目同时有达峰时间与半衰期时，采用一室一级吸收和消除模型，纵轴按峰值归一化。区间采用中点作示意，达峰时间范围用浅蓝色带表示。模型不考虑多次用药、个体差异、活性代谢物或多室分布，不能当作实测血药浓度或药效。</p>
+<p>经皮贴剂同时提供达峰时间、半衰期和贴敷时长时，按“吸收至达峰、贴敷期间维持、取下后按半衰期消除”的简化示意绘制。该示意不代表所有经皮制剂的真实释放曲线，也不替代实测浓度。</p>
 <p>只有半衰期时仅示意消除过程，只有达峰时间时仅显示达峰区间。横轴从设备当前时间或手动选择的时间开始，跨天标日期。图上时间不会被当作个人服药记录。</p>
 <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11579191/">口服吸收与消除模型说明 ↗</a></section>"""

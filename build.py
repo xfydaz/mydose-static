@@ -7,8 +7,8 @@ from markdown_it import MarkdownIt
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT / "site"
 md = MarkdownIt("commonmark", {"html": False}).enable("table")
-fields=dict(zip("标题 英文名 分类 标签 CAS 分子式 分子量 摘要 制剂 规格 途径 条件 来源 达峰 达峰时间 半衰期 曲线来源".split(),
-                "title english category tags cas formula mass summary product strength route condition label_source peak peak half curve_source".split()))
+fields=dict(zip("标题 英文名 分类 标签 CAS 分子式 分子量 摘要 制剂 规格 途径 条件 来源 达峰 达峰时间 半衰期 曲线来源 贴敷时长".split(),
+                "title english category tags cas formula mass summary product strength route condition label_source peak peak half curve_source patch".split()))
 
 def key(s):
     return hashlib.sha256(s.encode()).hexdigest()[:16]
@@ -58,7 +58,7 @@ def parse(file):
         if k in a:
             url=urlsplit(a[k])
             if url.scheme not in ('https','http') or not url.hostname: raise ValueError("来源请填写完整网址")
-    for k in ('peak','half'):
+    for k in ('peak','half','patch'):
         if k in a: a[k+'Range']=duration(a[k])
     if ('half' in a or 'peak' in a) and not a.get("label_source"):
         raise ValueError("达峰与半衰期需要在来源一栏填写说明书网址")
