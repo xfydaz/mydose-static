@@ -1,0 +1,492 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MYDOSE · 编辑指南</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.8 "Microsoft YaHei",system-ui,sans-serif;color:#142744;background:#f3f7fd;overflow-wrap:anywhere}
+nav{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:22px;padding:12px 5%;background:white;border-bottom:1px solid #deebfa;overflow:auto;white-space:nowrap;font-size:14px}nav b{font-size:20px}b span,a{color:#0765db}a{text-decoration:none}a:hover{text-decoration:underline}
+main{margin:24px auto;max-width:1060px;padding:clamp(18px,4vw,50px);border:1px solid #deebfa;border-radius:18px;background:white}
+h1{margin:0;line-height:1.3;font-size:30px}h2{margin-top:48px;padding-top:14px;border-top:1px solid #cbdff6;scroll-margin-top:76px}h3{font-size:18px}
+.snippet{padding:15px 16px;border-radius:12px;background:#f0f6ff;border:1px solid #dceafd;display:flow-root}
+pre{margin:0;color:#143966;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+code{font-family:Consolas,"Microsoft YaHei",sans-serif}
+button{border:0;background:#076af1;border-radius:9px;color:white;font:inherit;font-size:14px;padding:6px 13px;cursor:pointer;float:right;margin:0 0 8px 10px}
+.table{overflow:auto;margin:14px 0 22px}table{border-collapse:collapse;width:100%;font-size:15px}td,th{border:1px solid #d6e4f4;text-align:left;padding:10px}th{background:#eaf3ff}td:first-child{white-space:nowrap}td:nth-child(2){min-width:122px}tr:nth-child(even){background:#f8fbff}
+@media(max-width:650px){body{font-size:15px}main{margin:0;border:none}nav{gap:14px}nav b{display:none}td,th{padding:6px}td:nth-child(2){min-width:72px}.table{font-size:14px}td:first-child{white-space:normal}}
+</style>
+<nav><b>MY<span>DOSE</span></b><a href="#s1">药物报告</a><a href="#s2">物质信息</a><a href="#s3">合用风险</a><a href="#s4">检查</a><a href="#ai">AI 提示词</a></nav>
+<main><h1>逐行填写指南</h1>
+<p><strong>第一次写，请先复制模板，再改副本。</strong> 每个文件只写一篇报告、一种物质或一组风险。保存为 UTF-8 的 .md 文件。文件名以 _ 开头会被跳过，适合保留草稿。去掉文件名前的 _ 后才会生成页面。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>任务</th>
+<th>复制哪一个</th>
+<th>新文件放哪里</th>
+<th>可对照的现有内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>药物报告</td>
+<td><a href="articles/reports/_%E6%A8%A1%E6%9D%BF.md">逐行注释模板</a></td>
+<td>articles/reports/我的报告.md</td>
+<td><a href="articles/reports/blog-demo101.md">现有示例</a></td>
+</tr>
+<tr>
+<td>物质信息</td>
+<td><a href="articles/_%E6%A8%A1%E6%9D%BF.md">逐行注释模板</a></td>
+<td>articles/新物质.md</td>
+<td><a href="articles/pregabalin.md">现有示例</a></td>
+</tr>
+<tr>
+<td>物质合用风险</td>
+<td><a href="articles/risks/_%E6%A8%A1%E6%9D%BF.md">逐行注释模板</a></td>
+<td>articles/risks/物质甲-物质乙.md</td>
+<td><a href="articles/_%E5%90%88%E7%94%A8%E9%A3%8E%E9%99%A9.md">现有示例</a></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>填写时只改左侧。</strong> 每行右边的 <code>&lt;!-- 填写：… --&gt;</code> 是编辑说明，不会出现在网站。可以保留整段说明，也可以整个删掉。替换全部「【请填…】」占位文字，选填字段可以留空或删掉整行。字段名和冒号请保留，长段落写到正文。复制下方代码块也能得到同样的空模板。</p>
+<p>填写顺序为先物质，再报告或合用风险。文件名不必等于标题。已发布的文件尽量不改名。需要改物质标题时，报告、风险表和风险文件里的名字也要同步改。只改 articles 里的源文件，不要直接改 site 里的网页。</p>
+<h2 id="s1">1　药物报告</h2>
+<p>复制 <a href="articles/reports/_%E6%A8%A1%E6%9D%BF.md">articles/reports/_模板.md</a>，另存为 articles/reports/我的报告.md。</p>
+<div class="snippet"><button>复制内容</button><pre><code class="language-markdown"># 【请填报告标题】
+关联物质：【请填站内物质名】
+类型：【请填类型】
+摘要：【请填一句话摘要】
+作者：
+日期：
+出处：【请填出处】
+来源：
+
+## 背景
+【请填背景】
+
+## 主要内容
+【请填主要内容】
+
+## 局限与说明
+【请填局限】
+</code></pre></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th>行号</th>
+<th>填写位置</th>
+<th>做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td># 【请填报告标题】</td>
+<td>必填。保留 # 和空格，标题不能与其他报告重复。</td>
+</tr>
+<tr>
+<td>2</td>
+<td>关联物质</td>
+<td>必填。照抄物质文章第一行的名字，去掉 #。多个名字用顿号分隔，例如 普瑞巴林、吗啡。</td>
+</tr>
+<tr>
+<td>3</td>
+<td>类型</td>
+<td>必填。可写安全警示、监测通报、药代研究或个人记录。新类型自动加入报告筛选。</td>
+</tr>
+<tr>
+<td>4</td>
+<td>摘要</td>
+<td>必填。首页、物质详情和报告列表展示这一行，不要粘贴整篇文章。</td>
+</tr>
+<tr>
+<td>5</td>
+<td>作者</td>
+<td>选填。填署名或笔名，不要填患者身份信息。</td>
+</tr>
+<tr>
+<td>6</td>
+<td>日期</td>
+<td>选填。填本站发布日，格式 YYYY-MM-DD。日期较新的排在前面，不填的排在后面。</td>
+</tr>
+<tr>
+<td>7</td>
+<td>出处</td>
+<td>填写机构或研究名称。原创个人记录填「本站原创」，不冒充官方通报。</td>
+</tr>
+<tr>
+<td>8</td>
+<td>来源</td>
+<td>引用资料时必填完整 https:// 原文地址。仅本站原创可留空。读者可复制地址。</td>
+</tr>
+<tr>
+<td>9</td>
+<td>空行</td>
+<td>空行。上面是字段，下面是正文。</td>
+</tr>
+<tr>
+<td>10</td>
+<td>## 背景</td>
+<td>必填。保留 ## 和空格作为正文起点。标题可改，自动生成目录。</td>
+</tr>
+<tr>
+<td>11</td>
+<td>【请填背景】</td>
+<td>写清问题、时间、资料适用的人群和范围。原创记录只写本人自愿公开的内容。</td>
+</tr>
+<tr>
+<td>12</td>
+<td>空行</td>
+<td>空行。分隔两节。</td>
+</tr>
+<tr>
+<td>13</td>
+<td>## 主要内容</td>
+<td>可改名或增删章节。每个二级标题都会进入文章目录。</td>
+</tr>
+<tr>
+<td>14</td>
+<td>【请填主要内容】</td>
+<td>写清依据和观察。可分段、写列表、表格、站内链接或本地图片。</td>
+</tr>
+<tr>
+<td>15</td>
+<td>空行</td>
+<td>空行。分隔两节。</td>
+</tr>
+<tr>
+<td>16</td>
+<td>## 局限与说明</td>
+<td>可改名。写清资料的适用边界。</td>
+</tr>
+<tr>
+<td>17</td>
+<td>【请填局限】</td>
+<td>区分观察与结论。说明哪些情况无法推断，不把个人经历当作建议。</td>
+</tr>
+</tbody>
+</table></div>
+<h3>报告怎样出现在网站</h3>
+<ul>
+<li>标题、摘要和关联物质会出现在报告列表。点击标题或「阅读全文」可在站内读全文。手机与电脑都支持目录定位。</li>
+<li>有日期的报告按日期从新到旧排列，同一天按文件名排序。未填日期的排在后面，首页展示排在最前面的两篇。日期只用于排序，不会定时发布。</li>
+<li>关联物质会自动增加报告入口。报告类型独立于物质分类。多篇报告可以关联同一种物质。</li>
+<li>参考 <a href="articles/reports/blog-demo101.md">多物质报告</a> 和 <a href="articles/reports/blog-demo137.md">带表格的报告</a>。文章可以增加更多二级标题。署名、网址和正文都可能公开，请先去除可识别个人的信息。</li>
+<li>原创仅限自己写的内容。涉及医学事实仍应列出可核实的资料。正文多个出处可各写一行 Markdown 链接。没有依据的推断不要当作医学结论发布。</li>
+</ul>
+<h2 id="s2">2　物质信息</h2>
+<p>复制 <a href="articles/_%E6%A8%A1%E6%9D%BF.md">articles/_模板.md</a>，另存为 articles/新物质.md。</p>
+<div class="snippet"><button>复制内容</button><pre><code class="language-markdown"># 【请填物质中文名】
+英文名：
+分类：仅物质库
+标签：
+CAS：
+分子式：
+分子量：
+摘要：【请填一句话简介】
+制剂：
+规格：
+途径：
+条件：
+来源：
+达峰：
+半衰期：
+贴敷时长：
+曲线来源：
+
+## 物质简介
+【请填简介正文】
+
+## 参考资料
+【请填依据】
+</code></pre></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th>行号</th>
+<th>填写位置</th>
+<th>做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td># 【请填物质中文名】</td>
+<td>必填。保留 # 和空格。该名称也是报告和风险文件的关联依据，勿重复。</td>
+</tr>
+<tr>
+<td>2</td>
+<td>英文名</td>
+<td>选填。英文通用名，可用于搜索。</td>
+</tr>
+<tr>
+<td>3</td>
+<td>分类</td>
+<td>建议填一个现有主分类。暂时无法归类时保留「仅物质库」。分类不是标签。</td>
+</tr>
+<tr>
+<td>4</td>
+<td>标签</td>
+<td>选填。多个标签用顿号分隔，例 神经系统、药代研究。不用加 #。</td>
+</tr>
+<tr>
+<td>5</td>
+<td>CAS</td>
+<td>选填。核对登记号对应的化学实体、盐型与异构体，不与现有条目重复。</td>
+</tr>
+<tr>
+<td>6</td>
+<td>分子式</td>
+<td>选填。元素大小写要准确，数字写普通数字，页面会排版下标。</td>
+</tr>
+<tr>
+<td>7</td>
+<td>分子量</td>
+<td>选填。只写数值，不写 g/mol。与分子式使用同一实体。</td>
+</tr>
+<tr>
+<td>8</td>
+<td>摘要</td>
+<td>填写卡片和详情页顶部显示的简介。不要把未经证实的用途写成事实。</td>
+</tr>
+<tr>
+<td>9</td>
+<td>制剂</td>
+<td>选填。填具体产品名称，填写后显示制剂资料卡。若有剂量分级表则优先显示表格。</td>
+</tr>
+<tr>
+<td>10</td>
+<td>规格</td>
+<td>选填。与制剂对应的包装标示含量，不能写成个人推荐用量。</td>
+</tr>
+<tr>
+<td>11</td>
+<td>途径</td>
+<td>选填。照录研究或说明书中的途径，须与参数一致。</td>
+</tr>
+<tr>
+<td>12</td>
+<td>条件</td>
+<td>选填。记录研究对象、剂型、进食条件等，避免混用不同研究。</td>
+</tr>
+<tr>
+<td>13</td>
+<td>来源</td>
+<td>填写达峰或半衰期时必填。填可核对参数的说明书原文完整网址。</td>
+</tr>
+<tr>
+<td>14</td>
+<td>达峰</td>
+<td>选填。默认小时，支持范围和分钟。只写达峰时间，不用起效时间替代。</td>
+</tr>
+<tr>
+<td>15</td>
+<td>半衰期</td>
+<td>选填。填消除半衰期，默认小时。查不到就空着，不估算。</td>
+</tr>
+<tr>
+<td>16</td>
+<td>贴敷时长</td>
+<td>仅经皮贴剂且有资料时填。单位同上，其他情况留空。</td>
+</tr>
+<tr>
+<td>17</td>
+<td>曲线来源</td>
+<td>有实测浓度表时填原始数据完整网址。与来源一致时可省略。</td>
+</tr>
+<tr>
+<td>18</td>
+<td>空行</td>
+<td>空行。上面是字段，下面是正文。</td>
+</tr>
+<tr>
+<td>19</td>
+<td>## 物质简介</td>
+<td>保留 ## 和空格。二级标题会变成详情页的折叠章节，可增删。</td>
+</tr>
+<tr>
+<td>20</td>
+<td>【请填简介正文】</td>
+<td>写已核实的基础信息。表格、图片及其他章节写法见指南。</td>
+</tr>
+<tr>
+<td>21</td>
+<td>空行</td>
+<td>空行。以下按需增加章节，缺资料就省略。</td>
+</tr>
+<tr>
+<td>22</td>
+<td>## 参考资料</td>
+<td>填写依据，读者在站内查看出处。</td>
+</tr>
+<tr>
+<td>23</td>
+<td>【请填依据】</td>
+<td>写机构、文件名、版本和章节。可用 <code>[资料名称](https://原文地址)</code> 添加来源。</td>
+</tr>
+</tbody>
+</table></div>
+<h3>可选内容怎么写</h3>
+<ul>
+<li>已有分类为迷幻剂、抑制剂、兴奋剂、解离剂、阿片类药物、大麻类、谵妄剂、抗抑郁药、益智剂、化工原料。写其他名称会创建新分类，请先查是否为错别字。</li>
+<li>可在「参考资料」前按需要加二级标题。物质特性写理化资料，药理学写作用与依据，药代动力学写研究条件与参数，相互作用写已核实的限制，不良反应与风险写证据支持的风险。主观感受要区分个人陈述与研究证据。正文的相互作用段落不会创建风险组合，组合须另填第 3 节。</li>
+<li>本地结构图放在 assets，图片主文件名与物质文件一致。文章插图用 <code>![图片说明](图名.png)</code> 这种写法，将文件放在 assets。站内文章链接可从 site 找到目标文件名，再写成 <code>[文章标题](entry-英文文件名.html)</code>。</li>
+<li>达峰与半衰期可写数字、范围或分钟。参数图只作模型示意，不能替代实测数据。没有证据就不填，禁止拿其他物质的数值替代。</li>
+<li>实测图可对照 <a href="articles/theophylline.md">茶碱原文</a>。首行写「## 浓度数据」，下一行留空，再写两列表格。第一行表头标注时间与浓度单位。第二行是 Markdown 的分隔行。第三行起每行一对原始采样值，时间递增，至少两行。详见 <a href="%E7%BB%B4%E6%8A%A4%E6%89%8B%E5%86%8C.md">维护手册</a>。</li>
+<li>原有的「剂量分级」表格仍能显示，属于可选章节。缺少可靠数据时不要补猜测值，也不要让 AI 推算所谓安全用量。</li>
+</ul>
+<h2 id="s3">3　物质合用风险</h2>
+<p>复制 <a href="articles/risks/_%E6%A8%A1%E6%9D%BF.md">articles/risks/_模板.md</a>，另存为 articles/risks/物质甲-物质乙.md。</p>
+<div class="snippet"><button>复制内容</button><pre><code class="language-markdown">物质一：【请填第一个物质名】
+物质二：【请填第二个物质名】
+等级：【请填风险等级】
+风险说明：【请填依据及风险】
+来源：【请填原文网址】
+</code></pre></div>
+<div class="table"><table>
+<thead>
+<tr>
+<th>行号</th>
+<th>填写位置</th>
+<th>做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>物质一</td>
+<td>必填。照抄第一篇物质文章的一级标题，去掉 # 和空格。不要写文件名。</td>
+</tr>
+<tr>
+<td>2</td>
+<td>物质二</td>
+<td>必填。填另一种已收录的物质。先在现有风险表和 risks 文件夹查重，正反只写一次。</td>
+</tr>
+<tr>
+<td>3</td>
+<td>等级</td>
+<td>必填。依正式依据从 禁忌合用、禁止合用、应避免、严重警示、需监测 中选一个，不能猜。</td>
+</tr>
+<tr>
+<td>4</td>
+<td>风险说明</td>
+<td>必填。用一行写明原文适用的制剂、人群、条件、可能后果和限制，不提供个人用药方案。</td>
+</tr>
+<tr>
+<td>5</td>
+<td>来源</td>
+<td>必填。填直接支持该组合和等级的完整 HTTPS 原文网址，不要用搜索页。</td>
+</tr>
+</tbody>
+</table></div>
+<h3>已收录组合的逐行示例</h3>
+<p>下面把旧表中的一条记录写成五行，方便对照字段。这一对已经收录，请勿重复新增。</p>
+<div class="snippet"><button>复制内容</button><pre><code class="language-markdown">物质一：美金刚
+物质二：金刚烷胺
+等级：应避免
+风险说明：同属 NMDA 受体拮抗剂，合用可能增加中枢神经系统不良反应和药物相关精神症状。
+来源：https://www.medicines.org.uk/emc/product/3599/smpc
+</code></pre></div>
+<h3>如何判断等级</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>等级</th>
+<th>请在原始依据中核对</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>禁忌合用</td>
+<td>说明书明确列入禁忌</td>
+</tr>
+<tr>
+<td>禁止合用</td>
+<td>明确要求不得同时使用</td>
+</tr>
+<tr>
+<td>应避免</td>
+<td>明确建议避免或不推荐</td>
+</tr>
+<tr>
+<td>严重警示</td>
+<td>明确有严重风险警示，未一律列为禁忌</td>
+</tr>
+<tr>
+<td>需监测</td>
+<td>要求监测或由专业人员评估</td>
+</tr>
+</tbody>
+</table></div>
+<p>不同说明书分级冲突时先保留草稿并写明冲突，交由专业人员复核。没有找到某一对的资料不代表可以合用。</p>
+<h3>原有 18 组如何维护</h3>
+<p>原有条目仍保存在 <a href="articles/_%E5%90%88%E7%94%A8%E9%A3%8E%E9%99%A9.md">合用风险表</a>。改已有组合时改对应行。批量新增也可以在表尾追加，<strong>同一组合只用一种方式</strong>。表格第一行是表头，第二行是分隔线，此后每行一个组合。五列顺序与上面第 1 到 5 行完全相同。表格内不要插入换行和额外的竖线。正反顺序都会匹配，网站会同步更新合用风险页、两个物质详情页和日志里的相关提示。</p>
+<h2 id="s4">4　完成检查</h2>
+<ol>
+<li>双击「校验数据.cmd」。如果出现报错，先检查文件名、占位符、关联物质名称、等级、日期和重复项。校验只检查格式及关联，不能替代医学核实。</li>
+<li>双击「更新网站.cmd」。生成成功后刷新本机网站。改静态内容不需要改服务器或安装数据库。</li>
+<li>在物质库输入名称查看分类、标签及图片。在药物报告中搜索正文、打开文章、点目录和关联物质。在合用风险中交换前后两种物质，检查是否命中同一条。</li>
+<li>批量录入请复制 <a href="AI%E6%89%B9%E9%87%8F%E5%BD%95%E5%85%A5.md">AI 专用提示词</a>，只给必要的内容文件，不要发送个人用药记录、密钥或密码。</li>
+</ol>
+<h2 id="ai">复制给 AI 的批量录入提示词</h2>
+<p>把下面一段复制到能访问项目文件的 AI 对话里，修改方括号中的清单。若对方不能读本机文件，请提供维护手册、模板、已有物质名与 CAS 清单、合用风险表、现有风险文件和报告标题清单。不要发送私人日志、密码或密钥。</p>
+<div class="snippet"><button>复制提示词</button><pre><code class="language-text">请为我的 MYDOSE 静态百科批量补充资料。先读逐行填写指南.md、维护手册.md、articles/_模板.md、articles/sertraline.md、articles/theophylline.md、articles/_合用风险.md、articles/risks/_模板.md 和 articles/reports/_模板.md。
+
+本批物质清单：[把药名、英文名或 CAS 清单粘贴到这里]
+重点核查组合：[例如“清单内物质与已收录抗抑郁药的组合”，也可以填“不指定”]
+工作范围：[默认仅修改 articles 并校验，不部署、不推送]
+
+先列出已存在的名称、同义词、CAS 和相关组合。识别游离碱、盐型、异构体、复方制剂和缓释剂型，避免合并不同化学实体。相同条目不重复建文件，已有人工内容保留。冲突另列，未经确认不覆盖。
+
+逐条打开药监机构批准的说明书、DailyMed、EMA、英国电子药品说明书或同行评议原文。化学信息用 PubChem 等核实。请给出可直接打开的原文网址和具体章节，说明适用地区、剂型、研究人群与局限。没有联网能力、原文无法访问或数据相互冲突时，列到待核对清单，不编造数值、来源、个人经历或报告。
+
+每种物质在 articles 下新增一个独立 UTF-8 Markdown 文件，文件名用小写英文和连字符。开头用一级中文标题，再逐行写中文字段。参考以下格式，方括号须替换；未知的选填字段整行省略。
+
+# [物质中文名]
+英文名：[英文通用名]
+分类：[选择一个现有分类]
+标签：[标签一、标签二]
+CAS：[同一实体的登记号]
+分子式：[普通数字]
+分子量：[数字，不带单位]
+摘要：[一句话简介]
+制剂：[具体制剂]
+规格：[说明书标示规格]
+途径：[例如口服]
+条件：[例如健康成人单次给药]
+来源：[说明书原文完整网址]
+达峰：[小时数或范围]
+半衰期：[小时数或范围]
+
+正文使用二级标题“物质简介”“物质特性”“药理学”“药代动力学”“相互作用”“不良反应与风险”“参考资料”。每个章节用自己的中文概括，有来源才写。制剂含量不能写成建议用量。不要生成娱乐剂量分级、个人用药建议或安全补服时间。
+
+分类只能从迷幻剂、抑制剂、兴奋剂、解离剂、阿片类药物、大麻类、谵妄剂、抗抑郁药、益智剂、化工原料中选择。不适合时填“仅物质库”，用标签精确描述。不要自行新增分类。
+
+有可靠参数才填写达峰或半衰期，默认小时，可用 1–4 或 45 分钟；不要把起效时间当成达峰时间。仅在同一来源有真实采样点时增加“曲线来源”字段和二级标题“浓度数据”，用两列 Markdown 表格写采样时间与带单位的浓度。不要插值补点，不要将模型值填为实测值。
+
+合用风险先查 articles/_合用风险.md 和 articles/risks/ 下的组合，正反顺序只允许一次。新增时每组复制 articles/risks/_模板.md，去掉下划线改名。按五行分别填写物质一、物质二、等级、风险说明、来源。名称与物质文章一级标题完全一致，填原文 HTTPS 地址。等级只能是禁忌合用、禁止合用、应避免、严重警示、需监测之一。不能把需监测写成禁忌，证据冲突或不足时单列待核实。
+
+报告用 articles/reports/_模板.md，每篇另存成同目录一个独立 Markdown 文件。不得追加旧报告表。关联多个物质用顿号。准确填写类型、摘要、出处和来源。作者与本站发布日期未提供时留空。正文从 ## 开始，分节交代背景、证据、适用条件和局限。不要将资料卡摘要重复粘贴成全文。个人经历只能整理我明确提供且授权公开的原文。
+
+先输出查重情况和本批数量。处理后运行 python -X utf8 build.py --check，修正格式错误并再次校验。除非工作范围明确要求生成，否则不要修改 site。最后给出新增和修改的文件、每种物质的来源及章节、与现有数据的冲突、待核对项、检查结果。禁止读取或修改个人用药日志。
+
+如果不能访问项目文件，请按文件名逐个输出完整 Markdown，不要声称已写入或完成校验。
+</code></pre></div>
+<h3>只新增药物报告时</h3>
+<div class="snippet"><button>复制提示词</button><pre><code>本次仅为 MYDOSE 创建站内 Markdown 报告。主题和材料为【粘贴资料或链接】。先读逐行填写指南.md、articles/reports/_模板.md 和 articles/reports/blog-demo101.md。
+一篇一文件，放 articles/reports/，文件名不以下划线开头，禁止写回原有表格。逐行填写注释对应的字段，保留注释，替换所有占位符。用现有物质标题建立关联，正文用 ## 分节。只根据提供的材料和可查证的原文写，概述证据范围与局限。无可靠出处则单列缺项，不编造数据、日期、署名、来源或用户经历。原创记录只整理我明确授权公开的材料并匿名化。不要读取私人日志。
+运行 python -X utf8 build.py --check，返回文件名、关联物质、参考依据和待核实项，不发布。
+</code></pre></div>
+<h3>只新增物质时</h3>
+<div class="snippet"><button>复制提示词</button><pre><code>本次只录入以下物质【粘贴清单】。先读逐行填写指南.md 和 articles/_模板.md，核对中文名、同义词、CAS、盐型和现有文章。每种物质一个 articles/ 下的 Markdown 文件，用逐行模板填写。优先选择现有分类。依据原始资料填写，缺少依据的选填字段留空。勿猜测用量、时间、风险或曲线参数。给出相关来源和章节。保留已有人工内容，不修改报告、风险和个人日志。完成后运行 python -X utf8 build.py --check，汇报结果，不发布。
+</code></pre></div>
+<h3>只追加风险组合时</h3>
+<div class="snippet"><button>复制提示词</button><pre><code class="language-text">本次仅新增 MYDOSE 的 articles/risks/ 风险文件。先读逐行填写指南.md、articles/risks/_模板.md 和 articles/_合用风险.md。
+候选组合：[粘贴每行一对的清单]
+逐对查找正式说明书，确认站内文章标题、制剂范围、原文适用条件和相互作用等级。每一对复制一份五行模板，改名，按字段填写。与原有表格和风险目录双向查重，避免重复。药物名称找不到、证据不足或分级冲突时单独列出，不能把未收录解释为安全。附审核链接和依据章节。完成后运行 python -X utf8 build.py --check，不发布。
+</code></pre></div>
+</main>
+<script>
+for(const b of document.querySelectorAll('button'))b.onclick=async()=>{
+ const code=b.nextElementSibling;const original=b.textContent;
+ try{await navigator.clipboard.writeText(code.innerText);b.textContent="已复制"}
+ catch{const r=document.createRange();r.selectNodeContents(code);getSelection().removeAllRanges();getSelection().addRange(r);b.textContent="已选中，请手动复制"}
+ setTimeout(()=>b.textContent=original,1800)
+}
+</script></html>

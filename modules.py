@@ -1,4 +1,4 @@
-"""从两张 Markdown 表格生成报告与合用风险。由 build.py 在布局加载后执行。"""
+"""从 Markdown 文章与组合表生成报告和合用风险。由 build.py 在布局加载后执行。"""
 from urllib.parse import urlsplit
 
 topics={
@@ -11,7 +11,7 @@ topics={
     "谵妄剂":("risk","按谵妄等中毒表现整理。此处的分类说明毒性风险，不代表治疗用途。"),
     "抗抑郁药":("heart","用于抑郁障碍等疾病的药物，换药及合用限制因成分而异。"),
     "益智剂":("neuro","按文献中的药物类别整理，名称不代表已证实能改善健康人的认知能力。"),
-    "化工原料":("flask","工业化学品的理化性质、职业暴露及安全资料。"),
+    "化工原料":("flask","收录化工原料及暂未归类的条目。「待细分」仅为站内归档标记，不表示该物质属于工业化学品。"),
 }
 CAT_ICON.update({k:v[0] for k,v in topics.items()})
 by_name={a["title"]:a for a in items}
@@ -32,44 +32,133 @@ def records(filename,size):
         if len(row)!=size or not all(row) or urlsplit(row[-1]).scheme!='https' or not urlsplit(row[-1]).hostname:
             raise SystemExit(f"{filename} 第 {number} 行的列数、空白项或 HTTPS 链接有误")
         data=True
-        yield row
+        yield number,row
     if not data:raise SystemExit(f"{filename} 没有表格，请保留表头")
+from datetime import date
+
+def drafts(folder):
+    for file in sorted((ROOT/'articles'/folder).glob('*.md')):
+        if not file.name.startswith('_'):
+            yield file
+
+def fields_from(file, allowed, required, report=False):
+    lines=article_text(file).splitlines()
+    data={}
+    where=file.relative_to(ROOT)
+    for i,line in enumerate(lines):
+        text=line.strip()
+        if not text: continue
+        if report and text.startswith("# ") and not data:
+            data["标题"]=text[2:].strip()
+            continue
+        m=re.fullmatch(r"([^:：]+)[:：]\s*(.*)",text)
+        if not m or m[1].strip() not in allowed:
+            if report and text.startswith("## "): break
+            raise SystemExit(f"{where} 第 {i+1} 行无法识别，请核对字段名"+("，报告正文请从 ## 小标题开始" if report else ""))
+        k=m[1].strip()
+        if k in data:raise SystemExit(f"{where} 第 {i+1} 行重复填写 {k}")
+        data[k]=m[2].strip()
+    else:i=len(lines)
+    missing=[k for k in required if not data.get(k)]
+    if missing:raise SystemExit(f"{where} 缺少必填内容：{'、'.join(missing)}")
+    if data.get("来源"):
+        u=urlsplit(data["来源"])
+        if u.scheme!='https' or not u.hostname or re.search(r'\s',data["来源"]):
+            raise SystemExit(f"{where} 来源请填写完整的 HTTPS 地址")
+    return data,"\n".join(lines[i:])
+
+def read_report(file):
+    meta,body=fields_from(file,"关联物质 类型 摘要 作者 日期 出处 来源 原分类 原文标签 许可".split(),"标题 类型 摘要".split(),True)
+    title=meta['标题']
+    names=list(dict.fromkeys(n.strip() for n in (meta.get('关联物质','').split('、') if meta.get('出处')=='站内归档' else re.split(r'[、,，]',meta.get('关联物质',''))) if n.strip()))
+    if (not names and meta.get("出处")!="站内归档") or any(n not in by_name for n in names):
+        raise SystemExit(f"{file.name} 关联物质请照抄物质文章标题，找不到 {','.join(n for n in names if n not in by_name)}")
+    when=meta.get("日期","")
+    if when:
+        try:
+            if date.fromisoformat(when).isoformat()!=when:raise ValueError()
+        except ValueError:raise SystemExit(f"{file.name} 日期请按 YYYY-MM-DD 填写")
+    if not meta.get("来源") and meta.get("出处") not in ("本站原创","站内归档"):
+        raise SystemExit(f"{file.name} 请提供来源网址。自己的原创文章可将出处填为「本站原创」")
+    tokens=md.parse(body)
+    local_references(tokens)
+    headings=[]
+    for i,t in enumerate(tokens):
+        if t.type=='heading_open' and t.level==0:
+            if t.tag=='h1':raise SystemExit(f"{file.name} 正文请从 ## 二级标题开始")
+            if t.tag=='h2':
+                headings.append(tokens[i+1].content)
+                t.attrSet("id","part-"+str(len(headings)))
+    if not headings or not any(t.type in ("paragraph_open","table_open","fence","code_block") for t in tokens):
+        raise SystemExit(f"{file.name} 请填写 ## 小标题 和正文")
+    slug=file.stem if re.fullmatch(r'[a-z0-9-]+',file.stem) else key(file.stem)
+    return dict(tags=meta.get("原文标签",""),license=meta.get("许可",""),category=meta.get("原分类",""),title=title,names=names,kind=meta['类型'],note=meta['摘要'],
+        author=meta.get('作者',''),date=when,source=meta.get('出处') or urlsplit(meta['来源']).hostname,
+        url=meta.get('来源',''),page='report-'+slug+'.html',headings=headings,
+        content=md.renderer.render(tokens,md.options,{}),text=' '.join(t.content for t in tokens if t.type=='inline'))
+
 reports=[]
+for file in drafts('reports'):
+    r=read_report(file)
+    if any(r["title"]==other["title"] or r["page"]==other["page"] for other in reports):
+        raise SystemExit(f"{file.name} 报告标题或地址重复 — {r['title']}")
+    reports.append(r)
+reports.sort(key=lambda r:r['date'],reverse=True)
+old_table=ROOT/'articles'/'_药物报告.md'
+if old_table.exists() and any(line.lstrip().startswith('|') for line in article_text(old_table).splitlines()):
+    raise SystemExit("报告已经改为本地文章，请将 _药物报告.md 内的新行改写到 articles/reports/ 下。")
+
 pairs=[]
-seen=set()
-for title,names,kind,note,source,url in records('_药物报告.md',6):
-    names=[n.strip() for n in re.split(r'[、,，]',names)]
-    if any(r["title"]==title for r in reports):raise SystemExit(f"报告标题重复 — {title}")
-    if not all(t in by_name for t in names):raise SystemExit(f'{title} 的关联物质名称与文章不一致')
-    reports.append(dict(title=title,names=names,kind=kind,note=note,source=source,url=url))
+seen={}
 levels=['禁忌合用','禁止合用','应避免','严重警示','需监测']
-for left,right,level,note,url in records('_合用风险.md',5):
+def add_pair(where,left,right,level,note,url):
     pair=frozenset((left,right))
-    if len(pair)!=2 or pair in seen or level not in levels or not pair.issubset(by_name):
-        raise SystemExit(f'请核对合用风险表的名称、风险等级或重复组合 {left}、{right}')
-    seen.add(pair)
+    if left==right:raise SystemExit(f"{where} 两种物质不能相同")
+    if not pair.issubset(by_name):raise SystemExit(f"{where} 物质标题不存在：{'、'.join(pair-by_name.keys())}")
+    if pair in seen:raise SystemExit(f"{where} 和 {seen[pair]} 重复组合：{left}、{right}，正反只写一次")
+    if level not in levels:raise SystemExit(f"{where} 等级只能是 {'、'.join(levels)}")
+    seen[pair]=where
     pairs.append(dict(names=[left,right],level=level,note=note,url=url))
+for number,row in records('_合用风险.md',5):
+    add_pair(f"_合用风险.md 第 {number} 行",*row)
+risk_fields="物质一 物质二 等级 风险说明 来源".split()
+for file in drafts('risks'):
+    meta,_=fields_from(file,risk_fields,risk_fields)
+    add_pair(file.name,*(meta[k] for k in risk_fields))
 pairs.sort(key=lambda p:levels.index(p['level']))
 
 def article_links(names):
     return ''.join(link(by_name[n]['url'],n,'pill') for n in names)
-def report_card(r):
-    return f"""<article class="report-card panel" data-type="{e(r['kind'])}">
-    <div class="record-type">{icon('file')}{e(r['kind'])}<small>{e(r['source'])}</small></div>
-    <h3>{e(r['title'])}</h3><p>{e(r['note'])}</p>
-    <div class="record-foot"><div>{article_links(r['names'])}</div>{link(r['url'],'原文 ↗','original')}</div></article>"""
+def report_card(r,search=False):
+    return f"""<article class="report-card panel" data-type="{e(r['kind'])}" data-text="{e(r['source']+' '+r['author']+' '+r['tags']+' '+r['category']+' '+(r['text'] if search else ''))}">
+    <div class="record-type">{icon('file')}{e(r['kind'])}<small>{e(r['date'] or r['source'])}</small></div>
+    <h3>{link(r['page'],r['title'])}</h3><p>{e(r['note'])}</p>
+    <div class="record-foot"><div>{article_links(r['names'])}</div>{link(r['page'],'阅读全文 ›','original')}</div></article>"""
+def report_detail(r):
+    toc=''.join(link('#part-'+str(i),name) for i,name in enumerate(r['headings'],1))
+    source=link(r['url'],'查看出处') if r['url'] else ''
+    meta='　·　'.join(dict.fromkeys(e(v) for v in [r['author'],r['date'],r['source'],r['license']] if v))
+    more=sorted((x for x in reports if x!=r),key=lambda x:not bool(set(r['names'])&set(x['names'])))[:2]
+    extra='<section class="supplement"><h2>继续阅读</h2><div class="records">'+''.join(map(report_card,more))+'</div></section>' if more else ''
+    return f"""<div class="crumb">{link('index.html','首页')} › {link('reports.html','药物报告')} › {e(r['kind'])}</div>
+    <article class="panel paper"><header>{icon("file")} <b>{e(r['kind'])}</b><h1>{e(r['title'])}</h1>
+    <small>{meta}</small><div class="archive-meta">{e('原分类 · '+r['category'] if r['category'] else '')}　{e('  '.join('#'+x for x in r['tags'].split('、') if x))}</div><div>{article_links(r['names'])}</div></header>
+    <p class="paper-lead">{e(r['note'])}</p>
+    <nav aria-label="文章目录"><b>本文目录</b>{toc}</nav>
+    <div class="prose">{r['content']}</div>
+    <footer><span>资料出处　{e(r['source'])}</span>{source}{link('reports.html','返回报告列表 ›')}</footer></article>{extra}"""
 def reports_page():
     kinds=list(dict.fromkeys(r['kind'] for r in reports))
-    return hero('药物报告','公开安全通报与药代研究摘要。选择物质查看对应条目，点击原文核对出处。')+f"""
-    <div class="record-query"><input id="report-search" type="search" placeholder="搜索药物、标题或出处" aria-label="搜索报告">
+    return hero('药物报告',f'共 {len(reports)} 篇站内文章，个人经历未经临床核实，不能作为用药依据。')+f"""
+    <div class="record-query"><input id="report-search" type="search" placeholder="搜索物质、标题、正文或出处" aria-label="搜索报告">
     <select id="report-type" aria-label="报告类型"><option value="">全部类型</option>{''.join('<option>'+e(k)+'</option>' for k in kinds)}</select>
-    <span id="report-count" role="status">共 {len(reports)} 份</span></div>
-    <div class="records">{''.join(map(report_card,reports))}</div><p hidden id="no-report">没有匹配的报告，请换一个关键词。</p>"""
+    <span id="report-count" role="status">共 {len(reports)} 篇</span></div>
+    <div class="records">{''.join(report_card(r,True) for r in reports)}</div><nav id="report-pager" aria-label="报告翻页"></nav><p hidden id="no-report">没有匹配的报告，请换一个关键词。</p>"""
 def pair_card(p):
     names=p['names']
     severity=levels.index(p['level'])
     return f"""<article class="pair-card panel tone{min(severity,3)}" data-combo="{e(json.dumps(names,ensure_ascii=False))}" data-level="{e(p['level'])}">
-    <div class="record-type">{icon('risk')}{e(p['level'])}{link(p['url'],'来源 ↗','original')}</div>
+    <div class="record-type">{icon('risk')}{e(p['level'])}{link(p['url'],'查看出处','original')}</div>
     <h3>{link(by_name[names[0]]['url'],names[0])} <span>＋</span> {link(by_name[names[1]]['url'],names[1])}</h3><p>{e(p['note'])}</p></article>"""
 def pair_page():
     options=''.join(f'<option>{e(n)}</option>' for n in sorted(by_name))

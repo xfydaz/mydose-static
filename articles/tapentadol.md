@@ -41,3 +41,11 @@ CAS：175591-23-8
 
 - [Wikipedia：他喷他多](https://en.wikipedia.org/wiki/Tapentadol)
 - [PubChem CID 9838022](https://pubchem.ncbi.nlm.nih.gov/compound/9838022)
+
+## 目录收录与适用范围
+
+**第一类精神药品** · 目录序号 14
+
+目录名称：他喷他多（Tapentadol）。
+
+分类依据：[国家药监局等三部门2025 年第 55 号公告](https://yjj.sh.gov.cn/qtgzwj/20250728/80ad6017cd9d41daa4181ddb4a044c9c.html)。具体盐类、异构体及制剂范围以公告附注为准。

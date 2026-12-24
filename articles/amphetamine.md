@@ -41,3 +41,11 @@ CAS：300-62-9
 
 - [Wikipedia：苯丙胺](https://en.wikipedia.org/wiki/Amphetamine)
 - [PubChem CID 3007](https://pubchem.ncbi.nlm.nih.gov/compound/3007)
+
+## 目录收录与适用范围
+
+**第一类精神药品** · 目录序号 2
+
+目录名称：苯丙胺（Amfetamine）。
+
+分类依据：[国家药监局等三部门2025 年第 55 号公告](https://yjj.sh.gov.cn/qtgzwj/20250728/80ad6017cd9d41daa4181ddb4a044c9c.html)。具体盐类、异构体及制剂范围以公告附注为准。

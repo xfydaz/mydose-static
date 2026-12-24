@@ -11,16 +11,23 @@ CAS：58-08-2
 来源：https://www.medicines.org.uk/emc/product/101267/smpc
 达峰：5–90 分钟
 半衰期：4.9
+分级依据：https://pubmed.ncbi.nlm.nih.gov/35380245/
+分级场景：运动人群 · 按体重
+体重对照：60 kg
+分级说明：运动人群不良反应研究。上行按 60 kg 换算，下行是论文原始分组。分组间的空隙沿用原文，不表示安全范围或推荐用量。
 
 ## 物质简介
 
 咖啡因是茶、咖啡等中的天然生物碱。
 
+
 ## 剂量分级
 
 | 摄入方式 | 轻度 | 中度 | 重度 |
 | --- | --- | --- | --- |
-| 口服 | 50–100 mg/次 | 100–200 mg/次 | 200–400 mg/次 |
+| 口服 | ≤3.0 mg/kg | 3.1–6.0 mg/kg | ≥6.1 mg/kg |
+
+
 ## 物质特性
 
 | 项目 | 登记信息 |
@@ -55,3 +62,11 @@ CAS：58-08-2
 - [产品说明书与药代数据](https://www.medicines.org.uk/emc/product/101267/smpc)
 - [PubChem 化合物记录](https://pubchem.ncbi.nlm.nih.gov/compound/2519)
 - [咖啡因与运动表现综述](https://pmc.ncbi.nlm.nih.gov/articles/PMC7777221/)
+
+## 目录收录与适用范围
+
+**第二类精神药品** · 目录序号 10
+
+目录名称：咖啡因（Caffeine）。
+
+分类依据：[国家药监局等三部门2025 年第 55 号公告](https://yjj.sh.gov.cn/qtgzwj/20250728/80ad6017cd9d41daa4181ddb4a044c9c.html)。具体盐类、异构体及制剂范围以公告附注为准。

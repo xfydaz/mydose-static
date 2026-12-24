@@ -1,7 +1,7 @@
 # 氯氮卓
 英文名：Chlordiazepoxide
 分类：抑制剂
-标签：抑制剂、GABA
+标签：抑制剂、GABA、氯氮䓬
 CAS：58-25-3
 分子式：C16H14ClN3O
 分子量：299.75
@@ -41,3 +41,11 @@ CAS：58-25-3
 
 - [Wikipedia：氯氮卓](https://en.wikipedia.org/wiki/Chlordiazepoxide)
 - [PubChem CID 2712](https://pubchem.ncbi.nlm.nih.gov/compound/2712)
+
+## 目录收录与适用范围
+
+**第二类精神药品** · 目录序号 15
+
+目录名称：氯氮䓬（Chlordiazepoxide）。
+
+分类依据：[国家药监局等三部门2025 年第 55 号公告](https://yjj.sh.gov.cn/qtgzwj/20250728/80ad6017cd9d41daa4181ddb4a044c9c.html)。具体盐类、异构体及制剂范围以公告附注为准。

@@ -41,3 +41,13 @@ CAS：52485-79-7
 
 - [Wikipedia：丁丙诺啡](https://en.wikipedia.org/wiki/Buprenorphine)
 - [PubChem CID 644073](https://pubchem.ncbi.nlm.nih.gov/compound/644073)
+
+## 目录收录与适用范围
+
+**第一类精神药品** · 目录序号 4
+
+目录名称：丁丙诺啡（Buprenorphine）。
+
+丁丙诺啡透皮贴剂另列在第二类目录。
+
+分类依据：[国家药监局等三部门2025 年第 55 号公告](https://yjj.sh.gov.cn/qtgzwj/20250728/80ad6017cd9d41daa4181ddb4a044c9c.html)。具体盐类、异构体及制剂范围以公告附注为准。

@@ -211,7 +211,7 @@ def shell(path,title,content,mode):
     cat=mode=="catalogue"
     nav=[("index.html","首页","home"),("library.html","物质库","stack"),("categories.html","分类","grid"),("tools.html#curves","曲线查询","curve"),("tools.html","工具","dose"),("about.html","关于","info")]
     visible_nav=[nav[0],nav[1],nav[2],("reports.html","药物报告","file"),("interactions.html","合用风险","risk"),("journal.html","用药记录","clock"),nav[4]]
-    top=''.join(f'<a class="{"active" if u==path or (u=="library.html" and (art or cat)) else ""}" href="{u}">{icon(i)}{t}</a>' for u,t,i in visible_nav)
+    top=''.join(f'<a class="{"active" if u==path or (u=="reports.html" and mode=="reports") or (u=="library.html" and (art or cat)) else ""}" href="{u}">{icon(i)}{t}</a>' for u,t,i in visible_nav)
     brand='<a class="brand" href="index.html"><i class="brandmark"></i><span class="brandtext"><b>MY<span>DOSE</span></b><small>药物与化学物质百科</small></span></a>'
     drawer='<div class="drawer">'+brand+'<button id="menu-close" aria-label="关闭菜单">'+icon("close")+'</button></div>'
     drawer+='<div class="drawer">'+side_link("index.html","首页","home")+side_link("library.html","物质库","stack")+'</div>'
@@ -233,9 +233,18 @@ def shell(path,title,content,mode):
     return f"""<!doctype html><html lang="zh-CN" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)} · MYDOSE</title><link rel="stylesheet" href="style.css"><script defer src="index-data.js"></script><script defer src="app.js"></script></head>
 <body class="{mode}"><header class="topbar"><button id="menu" aria-label="打开菜单">{icon('menu')}</button>{brand}<nav class="topnav">{top}</nav>
-<div class="actions"><a class="lookup" href="index.html#search" aria-label="搜索">{icon('search')}</a>
+<div class="actions"><button class="lookup" type="button" aria-label="站内搜索" aria-haspopup="dialog">{icon('search')}</button>
 <button id="bell" aria-label="公告">{icon('bell')}</button><a class="profile" href="favorites.html" aria-label="我的收藏">{icon('user')}</a></div></header>
 <div id="menu-overlay"></div><div class="shell"><aside id="sidebar">{drawer}{side}{footer}</aside><main>{content}{disclaimer()}</main></div>{bottom}
+<dialog id="source-dialog" aria-labelledby="source-title" class="reader-modal">
+<div class="reader-head"><h2 id="source-title">{icon("file")}资料出处</h2><form method="dialog"><button aria-label="关闭出处">×</button></form></div>
+<div id="source-context"></div><p id="source-summary"></p><p id="source-hint"></p>
+<div class="source-card"><b id="source-domain"></b><input id="source-url" readonly aria-label="来源地址"><button type="button" class="primary" id="source-copy">复制地址</button><span id="copy-note" role="status"></span></div>
+</dialog>
+<dialog id="quick-search" aria-labelledby="quick-title" class="reader-modal">
+<div class="reader-head"><h2 id="quick-title">{icon("search")}站内搜索</h2><form method="dialog"><button aria-label="关闭搜索">×</button></form></div>
+<input type="search" id="quick-input" aria-label="搜索全部物质" placeholder="名称、英文名、CAS 号、分子式或标签">
+<div id="quick-results" class="search-matches"></div></dialog>
 <dialog id="notice"><form method="dialog"><button aria-label="关闭">×</button></form><h2>站点公告</h2><p>当前收录 {len(items)} 种物质，{len(cats)} 个分类。收藏和最近查询仅保存在此浏览器。</p><p>本百科供学习查阅，请按具体制剂核对说明书。图表不能用于确定个人剂量或补药时间。</p></dialog></body></html>"""
 
 def crumb(*labels):
@@ -246,6 +255,71 @@ def metadata(a):
     return '<span class="metadata">'+'<i></i>'.join(x for x in ['<span>'+formula(a)+'</span>' if a.get('formula') else '',e(a["mass"])+" g/mol" if a.get("mass") else "",'CAS '+e(a['cas']) if a.get('cas') else ""] if x)+'</span>'
 def chips(a):
     return (link(href(a['category'],'category'),a['category'],'pill category') if a['category'] in cats else '')+''.join(map(pill,a['tags']))
+def grade_caption(a):
+    if a.get('reference_rows'):return '按 60 kg 成人折算'
+    if a.get('grades'):return a.get('grade_scope','原研究分组')
+    return '不适用' if a['industrial'] else '暂无 60 kg 分组'
+
+def route_table(a,compact=False):
+    names={'鼻用':'鼻腔给药','鼻吸':'鼻腔给药','鼻内':'鼻腔给药','直肠':'直肠给药','肛门':'直肠给药',
+           '静脉':'静脉注射','肌内':'肌内注射','皮下':'皮下注射'}
+    grades=a.get("grades",{})
+    refs=a.get("reference_rows",{})
+    known=products.get(a.get("english"),{})
+    canonical=lambda n:names.get(n,n)
+    by_name={canonical(n):n for n in grades}
+    if len(by_name)!=len(grades):raise ValueError("给药途径别名重复："+a['title'])
+    injections=[n for n in by_name if n.endswith("注射")]
+    order=["口服","鼻腔给药",*(injections or ["注射"]),"直肠给药"]
+    order.extend(n for n in by_name if n not in order)
+    catalog={canonical(n) for n in known}
+    rows=[]
+    for route in order:
+        key=by_name.get(route)
+        sub=route.endswith("注射") and route!="注射"
+        label="注射" if sub else route
+        heading=e(label)+(f'<small>{e(route[:-2])}</small>' if sub else '')
+        if key:
+            values=grades[key]
+            cells=[]
+            for i,value in enumerate(values):
+                text=e(value or '—')
+                if key in refs:
+                    text=f'<b>{e(refs[key][i])}</b><small>{text}</small>'
+                cells.append(f'<td>{text}</td>')
+            content=''.join(cells)
+        else:
+            listed=route in catalog or route=="注射" and any(n.endswith("注射") for n in catalog)
+            status="不适用" if a["industrial"] else "有制剂记录，暂无分级" if listed else "未收录分级数据"
+            content=f'<td class="no-profile" colspan="3">{status}</td>'
+        rows.append(f'<tr><th scope="row">{heading}</th>{content}</tr>')
+    columns=a.get('grade_titles',['轻度','中度','重度'])
+    titles="".join('<th scope="col">'+e(v)+'</th>' for v in columns)
+    if a["industrial"]:
+        note="本条目收录化工与暴露资料，不提供人体用量分级。"
+    elif grades:
+        note=a.get("grade_note","仅表示研究分组。")
+        if not refs:note+=" 原文未按 60 kg 分组。"
+    else:
+        note="尚无可核实的分级数据。列出途径不表示适用，不能用制剂规格或其他途径的剂量推算。"
+    basis=link(a["grade_source"],"分级依据") if grades else ""
+    foot=f'<div class="grade-ref">{basis}<span>仅供研究查阅</span></div>' if basis else ""
+    table=f'<div class="routes"><table aria-label="{e(a["title"])}给药途径与研究分组"><thead><tr><th scope="col">摄入方式</th>{titles}</tr></thead><tbody>{"".join(rows)}</tbody></table><small>{e(note)}</small>{foot}</div>'
+    if compact:
+        return '<details class="route-toggle" style="grid-column:1/-1"><summary><span>剂量分级</span><small>'+e(grade_caption(a))+'</small></summary>'+table+'</details>'
+    return table
+
+def product_details(a):
+    cards=[]
+    for name,v in products.get(a.get("english"),{}).items():
+        url='https://api.fda.gov/drug/ndc.json?search=product_ndc:%22'+v['ndc']+'%22'
+        unit={"TABLET":"片","CAPSULE":"粒","PATCH":"贴","FILM":"膜"}.get(v["form"].split(",")[0])
+        amount=v["strength"]
+        if unit and amount.endswith("/1"):amount=amount[:-2]+"/"+unit
+        cards.append(f'<li><b>{e(name)}</b><span>{e(amount)}<small>{e(v["ingredient"])} · {e(v["form"])}</small></span>{link(url,v["ndc"])}</li>')
+    if not cards:return ""
+    return '<details><summary>'+icon("pill")+'制剂规格与出处</summary><ul class="ndc-list">'+''.join(cards)+'</ul><div class="tip">美国单成分制剂样例，规格不代表单次用量。</div></details>'
+
 def detail(a):
     src=a.get('label_source')
     head=crumb(link(href(a['category'],'category'),a['category']),e(a['title'])) if a["category"] in cats else crumb(e(a['title']))
@@ -255,28 +329,34 @@ def detail(a):
     <div class="options"><button id="star" aria-label="收藏">{icon("star")}<span>收藏</span></button><button id="share" aria-label="分享">{icon('share')}<span>分享</span></button><button id="expand" aria-label="展开全部章节">•••</button></div>
     <div class="abstract">{e(a['summary'])}</div></section>"""
     panels=''
-    dose_levels=next((html for title,html in a["sections"] if title=="剂量分级"), None)
+    dose_levels=route_table(a)
+    primary_reference=a.get('grade_source') or src
     if a.get("product") or dose_levels:
-        panels+='<section class="panel dose"><h2>'+icon('pill')+'剂量与给药资料'+(link(src,'用量说明 ↗') if src else '')+'</h2>'
+        panels+='<section class="panel dose"><h2>'+icon('pill')+'剂量与给药资料'+(link(primary_reference,'资料出处') if primary_reference else '')+'</h2>'
         if dose_levels:
-            panels+=f'<details open><summary>{icon(section_icon("剂量分级"))}剂量分级 <small>（按 60 kg 成人）</small></summary><div class="prose">{dose_levels}</div></details>'
-        else:
+            panels+=f'<details open><summary>{icon(section_icon("剂量分级"))}剂量分级 <small>（{e(grade_caption(a))}）</small></summary>{dose_levels}</details>'
+        if a.get('product'):
             facts=[('制剂名称',a["product"]),('给药途径',a.get('route','—')),('制剂规格',a.get('strength','—')),('研究条件',a.get('condition','—'))]
-            panels+=f'<details open><summary>{icon("pill")}{e(a.get("route","制剂"))} <small>（参考制剂）</small></summary><div class="facts">'+''.join(f'<div>{t}<b>{e(v)}</b></div>' for t,v in facts)+'</div><div class="tip">'+icon('info')+'规格表示制剂含量，不代表个人用量。</div></details>'
+            panels+=f'<details><summary>{icon("pill")}{e(a.get("route","制剂"))} <small>（参考制剂）</small></summary><div class="facts">'+''.join(f'<div>{t}<b>{e(v)}</b></div>' for t,v in facts)+'</div><div class="tip">'+icon('info')+'规格表示制剂含量，不代表个人用量。</div></details>'
+        panels+=product_details(a)
         for label in ('物质特性','相互作用','不良反应与风险'):
             for title,html in a["sections"]:
                 if label==title:
                     panels+=f'<details><summary>{icon(section_icon(title))}{title}</summary><div class="prose">{html}</div></details>'
         panels+='</section>'
     if 'points' in a or 'half' in a or 'peak' in a:
-        panels+=f"""<section class="panel chart"><h2>{icon('curve')}药物曲线<small>{'（'+e(a['route'])+'）' if a.get('route') else ''}</small>
+        panels+=f"""<section class="panel chart"><h2>{icon('curve')}{"药物曲线" if a.get("points") or (a.get("peak") and a.get("half") and a.get("route") in ("口服","鼻腔给药","经皮")) else "消除曲线" if a.get("half") else "达峰区间"}<small>{'（'+e(a['route'])+'）' if a.get('route') else ''}</small>
         <button id="clock" aria-label="调整时间起点">{icon('clock')}<span></span> ﹀</button></h2>
         <div id="timebox" hidden><label>时间起点 <input type="datetime-local" id="origin"></label><button id="now">跟随现在</button></div>
         <div class="plot"><div id="graph"></div><div id="metrics"></div></div><div class="note" id="notes"></div></section>"""
+    elif not a["industrial"]:
+        panels+=f'<section class="panel chart empty-chart"><h2>{icon("curve")}药物曲线</h2><div>尚无可核实的药代参数或实测浓度。<br>该条目暂不绘制推测曲线。</div></section>'
+    if src and not a.get('grades') and urlsplit(src).hostname in ("en.wikipedia.org","zh.wikipedia.org") and dose_levels:
+        panels=panels.replace('</h2>', '</h2><div class="citation-warning">本条目标注的来源为维基百科，曲线参数待核实，请勿据此用药。</div>',1)
     if panels: head+='<div class="pair">'+panels+'</div>'
     subjective_note='<div class="tip">'+icon('info')+'主观感受来自个人报告或公开资料，个体差异很大，不构成疗效、安全性或用药建议。</div>' if any(title=='主观感受' for title,_ in a['sections']) else ''
-    body=''.join(f'<details class="chapter" id="s{i}"><summary>{icon(section_icon(title))}{e(title)}</summary><div class="prose">{(subjective_note if title=="主观感受" else "")}{html}</div></details>' for i,(title,html) in enumerate(a['sections']) if not (dose_levels and title=='剂量分级'))
-    if a["category"]!="化工原料":
+    body=''.join(f'<details class="chapter" id="s{i}"><summary>{icon(section_icon(title))}{e(title)}</summary><div class="prose">{(subjective_note if title=="主观感受" else "")}{html}</div></details>' for i,(title,html) in enumerate(a['sections']) if title!='剂量分级')
+    if not a["industrial"]:
         head+='<a class="diary-banner article-log" href="journal.html?add='+a["url"]+'">'+icon("clock")+"记录"+e(a['title'])+'<span>＋ 新增记录</span></a>'
     return head+body+related(a)+'<div class="notice">'+icon('info')+'<b>提示</b>药代参数来自特定制剂或研究，仅供学习。曲线不能预测个人药效、补药时间或安全剂量。</div>'
 def listing(title,selected):
@@ -285,7 +365,7 @@ def listing(title,selected):
     for a in selected:
         rows+=f"""<article class="result" data-tags="{e(json.dumps(a['tags']))}" data-title="{e(a['title'])}" data-mass="{e(a.get('mass','0'))}">
 <a class="sketch" href="{a['url']}">{structure(a)}</a><div class="rowname"><h3>{link(a['url'],a['title'])}</h3>{chips(a)}
-{metadata(a)}</div><p>{e(a['summary'])}</p>{link(a['url'],'›','go')}</article>"""
+{metadata(a)}</div><p>{e(a['summary'])}</p>{link(a['url'],'›','go')}{route_table(a,True)}</article>"""
     counts=''.join(f'<label><input type="checkbox" value="{e(t)}">{e(t)} ({sum(t in a["tags"] for a in selected)})</label>' for t in subset)
     txt='、'.join(subset[:4])
     about={'神经系统':'影响神经系统功能的药物，涵盖运动障碍、癫痫、认知障碍与神经病理性疼痛。','天然化合物':'自然界中存在的化学物质，按分子结构与药理机制整理。','物质库':'按分类、分子结构或药理标签浏览全部条目。'}.get(title,selected[0]['summary'] if selected else '')
@@ -293,30 +373,32 @@ def listing(title,selected):
     trail=crumb(e(title)) if title!="物质库" else '<div class="crumb"><a href="index.html" aria-label="首页">'+icon("home")+'</a> › 物质库</div>'
     return trail+f"""<div class="catalog"><div><section class="panel category-hero">{wave()}{icon(cat_icon(title))}
 <div><h1>{e(title)}</h1><small>共 {len(selected)} 种物质</small><p>{e(about)}</p></div></section>
+<div class="catalog-search">{icon("search")}<input type="search" id="within" placeholder="在当前列表搜索名称、CAS 号或标签" aria-label="在当前列表搜索"><span id="found-count" role="status"></span></div>
 <div class="switch"><button id="list" class="on">{icon('grid')}物质列表</button><button id="atlas">{icon('structure')}图谱视图</button>
 <button id="filter-open">{icon("filter")}筛选</button><select id="order" aria-label="排序"><option>默认排序</option><option>中文名称</option><option>分子量升序</option></select></div>
-<div id="rows">{rows}</div><div id="pager"></div></div>
+<div id="active-filters"></div><div id="rows" data-all="{str(title!='物质库').lower()}">{rows}</div><div id="pager"></div></div>
 <div class="rail"><section class="panel overview"><h2>{icon(cat_icon(title))}分类概览</h2><b>{e(title)}</b><p>{e(about)}</p>
 <div class="counts"><div>{icon('flask')}<b>{len(selected)}</b>收录物质</div><div>{icon('file')}<b>{len(subset)}</b>相关标签</div></div></section>
-<form class="panel" id="filters"><h2><button type="button" id="dismiss" aria-label="关闭筛选">×</button>{icon('filter')}快捷筛选</h2><details open><summary>药理标签</summary>{counts}</details>
-<details><summary>资料类型</summary><label><input id="observed" type="checkbox">含实测浓度</label><label><input id="kinetics" type="checkbox">含半衰期</label></details>
+<div id="filter-shade" hidden></div><form class="panel" id="filters"><h2><button type="button" id="dismiss" aria-label="关闭筛选">×</button>{icon('filter')}快捷筛选</h2><details open><summary>药理标签</summary><input id="tag-find" type="search" placeholder="查找标签" aria-label="查找标签"><div class="tag-choices">{counts}</div></details>
+<details><summary>资料类型</summary><label><input id="graded" type="checkbox">有研究剂量分组</label><label><input id="curve-data" type="checkbox">有药代图表</label><label><input id="observed" type="checkbox">含实测浓度</label><label><input id="kinetics" type="checkbox">含半衰期</label></details>
 <div><button type="reset">重置</button><button type="submit" class="primary">应用筛选</button></div></form></div></div>"""
 def tools_page():
 
     curves=''.join(link(a["url"]+'#clock',a['title']+(' · 实测' if a.get('points') else ''),'pill') for a in items if a.get("points") or a.get("half") or a.get("peak"))
     return hero("工具与计算","查阅药品资料与换算质量单位")+f"""
     <section class="panel utility" id="interaction"><h2>{icon("risk")}合用风险</h2><p>按物质名称或风险等级查阅公开说明书。</p>
-    {link("interactions.html","不能共用的物质 ↗")}　{link("reports.html","药物报告 ↗")}</section>
-    <section class="panel utility"><h2>{icon("clock")}用药记录</h2><p>在本机保存用药、感受和体重，按日期回看。</p>{link("journal.html","打开日志 ↗")}</section>
+    {link("interactions.html","不能共用的物质 ›")}　{link("reports.html","药物报告 ›")}</section>
+    <section class="panel utility"><h2>{icon("clock")}用药记录</h2><p>在本机保存用药、感受和体重，按日期回看。</p>{link("journal.html","打开日志 ›")}</section>
+    <section class="panel utility" id="dose-research"><h2>{icon("dose")}剂量分组</h2><p>分组来自特定人群的研究和指南。研究组别不表示个人体验强度或安全范围。</p>{link("library.html?show=graded","查看有分组依据的条目 ›")}</section>
     <section class="panel utility" id="curves"><h2>{icon('curve')}曲线查询</h2>{curves}</section>
     <section class="panel utility" id="dose"><h2>{icon('dose')}质量单位换算</h2><input type="number" id="amount" min="0" value="1" step="any" aria-label="质量"> <select id="unit" aria-label="质量单位"><option>mg</option><option>g</option><option>μg</option></select><p id="converted"></p></section>
     <section id="structure" class="panel utility"><h2>{icon('structure')}分子结构查询</h2>{search_bar()}</section>
-    <section id="law" class="panel utility"><h2>{icon("law")}法规与管制状态</h2><p>不同地区与制剂的管理要求可能不同，请核对所在地最新公告。</p>{link("https://www.nmpa.gov.cn/","国家药品监督管理局 ↗")}</section>"""
+    <section id="law" class="panel utility"><h2>{icon("law")}法规与管制状态</h2><p>不同地区与制剂的管理要求可能不同，请核对所在地最新公告。</p>{link("https://www.nmpa.gov.cn/","国家药品监督管理局 · 查看出处")}</section>"""
 def about_page():
     return hero("关于 MYDOSE","药物与化学物质百科")+"""<section class="panel utility"><h2>数据说明</h2>
 <p>各条目的分子信息、制剂参数和人体研究记录分别标明来源。规格不等于服用剂量，研究个体的浓度变化也不能套用于他人。</p>
 <h2 id="model">如何看曲线</h2>
-<p>实测图原样连接采样点，采样点之间没有测量值。口服条目同时有达峰时间与半衰期时，采用一室一级吸收和消除模型，纵轴按峰值归一化。区间采用中点作示意，达峰时间范围用浅蓝色带表示。模型不考虑多次用药、个体差异、活性代谢物或多室分布，不能当作实测血药浓度或药效。</p>
+<p>实测图原样连接采样点，采样点之间没有测量值。口服及有相应研究的鼻腔给药条目同时有达峰时间与半衰期时，采用一室一级吸收和消除模型，纵轴按峰值归一化。区间采用中点作示意，达峰时间范围用浅蓝色带表示。模型不考虑多次用药、个体差异、活性代谢物或多室分布，不能当作实测血药浓度或药效。</p>
 <p>经皮贴剂同时提供达峰时间、半衰期和贴敷时长时，按“吸收至达峰、贴敷期间维持、取下后按半衰期消除”的简化示意绘制。该示意不代表所有经皮制剂的真实释放曲线，也不替代实测浓度。</p>
 <p>只有半衰期时仅示意消除过程，只有达峰时间时仅显示达峰区间。横轴从设备当前时间或手动选择的时间开始，跨天标日期。图上时间不会被当作个人服药记录。</p>
-<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11579191/">口服吸收与消除模型说明 ↗</a></section>"""
+<button type="button" class="source-btn" data-source="https://pmc.ncbi.nlm.nih.gov/articles/PMC11579191/" aria-haspopup="dialog">口服吸收与消除模型出处</button></section>"""

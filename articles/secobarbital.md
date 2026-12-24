@@ -41,3 +41,11 @@ CAS：76-73-3
 
 - [Wikipedia：司可巴比妥](https://en.wikipedia.org/wiki/Secobarbital)
 - [PubChem CID 5193](https://pubchem.ncbi.nlm.nih.gov/compound/5193)
+
+## 目录收录与适用范围
+
+**第一类精神药品** · 目录序号 13
+
+目录名称：司可巴比妥（Secobarbital）。
+
+分类依据：[国家药监局等三部门2025 年第 55 号公告](https://yjj.sh.gov.cn/qtgzwj/20250728/80ad6017cd9d41daa4181ddb4a044c9c.html)。具体盐类、异构体及制剂范围以公告附注为准。

@@ -8,7 +8,7 @@ root = Path(__file__).resolve().parent
 url = 'http://127.0.0.1:18782/'
 
 def state():
-    return {p: p.stat().st_mtime_ns for folder in ('articles', 'assets') for p in (root/folder).iterdir() if p.is_file()}
+    return {p: p.stat().st_mtime_ns for folder in ('articles', 'assets') for p in (root/folder).rglob("*") if p.is_file()}
 
 def rebuild():
     old=state()
@@ -37,4 +37,3 @@ if __name__=='__main__':
         pass
     finally:
         server.server_close()
-

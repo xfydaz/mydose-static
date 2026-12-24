@@ -43,3 +43,11 @@ CAS：6740-88-1
 - [原始资料与安全信息](https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=64a483f2-eb08-4993-84ce-9d8ddc757f2c)
 - [Dutton 等，2023：口服氯胺酮综述](https://pmc.ncbi.nlm.nih.gov/articles/PMC10640543/)
 - [PubChem 化合物信息](https://pubchem.ncbi.nlm.nih.gov/compound/3821)
+
+## 目录收录与适用范围
+
+**第一类精神药品** · 目录序号 7
+
+目录名称：氯胺酮（Ketamine）。
+
+分类依据：[国家药监局等三部门2025 年第 55 号公告](https://yjj.sh.gov.cn/qtgzwj/20250728/80ad6017cd9d41daa4181ddb4a044c9c.html)。具体盐类、异构体及制剂范围以公告附注为准。

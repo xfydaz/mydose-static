@@ -37,3 +37,11 @@ CAS：439-14-5
 
 - [原始资料与安全信息](https://www.medicines.org.uk/emc/medicine/106914/spc)
 - [PubChem 化合物信息](https://pubchem.ncbi.nlm.nih.gov/compound/3016)
+
+## 目录收录与适用范围
+
+**第二类精神药品** · 目录序号 24
+
+目录名称：地西泮（Diazepam）。
+
+分类依据：[国家药监局等三部门2025 年第 55 号公告](https://yjj.sh.gov.cn/qtgzwj/20250728/80ad6017cd9d41daa4181ddb4a044c9c.html)。具体盐类、异构体及制剂范围以公告附注为准。

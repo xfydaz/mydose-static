@@ -41,3 +41,13 @@ CAS：59467-70-8
 
 - [Wikipedia：咪达唑仑](https://en.wikipedia.org/wiki/Midazolam)
 - [PubChem CID 4192](https://pubchem.ncbi.nlm.nih.gov/compound/4192)
+
+## 目录收录与适用范围
+
+**第二类精神药品** · 目录序号 45
+
+目录名称：咪达唑仑（Midazolam）。
+
+原料药及注射剂除外。
+
+分类依据：[国家药监局等三部门2025 年第 55 号公告](https://yjj.sh.gov.cn/qtgzwj/20250728/80ad6017cd9d41daa4181ddb4a044c9c.html)。具体盐类、异构体及制剂范围以公告附注为准。

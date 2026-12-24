@@ -41,3 +41,11 @@ CAS：28911-01-5
 
 - [Wikipedia：三唑仑](https://en.wikipedia.org/wiki/Triazolam)
 - [PubChem CID 5556](https://pubchem.ncbi.nlm.nih.gov/compound/5556)
+
+## 目录收录与适用范围
+
+**第一类精神药品** · 目录序号 15
+
+目录名称：三唑仑（Triazolam）。
+
+分类依据：[国家药监局等三部门2025 年第 55 号公告](https://yjj.sh.gov.cn/qtgzwj/20250728/80ad6017cd9d41daa4181ddb4a044c9c.html)。具体盐类、异构体及制剂范围以公告附注为准。

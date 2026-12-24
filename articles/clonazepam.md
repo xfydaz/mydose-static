@@ -41,3 +41,11 @@ CAS：1622-61-3
 
 - [Wikipedia：氯硝西泮](https://en.wikipedia.org/wiki/Clonazepam)
 - [PubChem CID 2802](https://pubchem.ncbi.nlm.nih.gov/compound/2802)
+
+## 目录收录与适用范围
+
+**第二类精神药品** · 目录序号 17
+
+目录名称：氯硝西泮（Clonazepam）。
+
+分类依据：[国家药监局等三部门2025 年第 55 号公告](https://yjj.sh.gov.cn/qtgzwj/20250728/80ad6017cd9d41daa4181ddb4a044c9c.html)。具体盐类、异构体及制剂范围以公告附注为准。
